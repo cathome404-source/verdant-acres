@@ -10,7 +10,8 @@
 //             seed inventory highlighted, mostly sprout/growing crops,
 //             one weed visible.
 //   harvest — summer, several mature crops glowing, harvest inventory
-//             full, SHOP panel open, coins high.
+//             full, shop CLOSED: open garden, gardener centre-frame with
+//             the can, "+coins" float text, coins high.
 //   winter  — winter palette, snow on ground/fence/beds, snowflakes,
 //             Frost Carrots growing, calendar on Winter, snow-capped
 //             mature pumpkin.
@@ -157,8 +158,10 @@ function stageHarvest(state) {
   spawnSparkle(state, 450, 220, 10);
   spawnSparkle(state, 300, 336, 10);
   spawnFloatText(state, 400, 300, '+120 coins', '#fff3b0');
-  // SHOP panel open over the garden.
-  state.shopOpen = true;
+  // Shop stays CLOSED: the panel used to eat ~45% of the frame and hide
+  // the gardener. The harvest story is the open garden instead — glowing
+  // mature crops, the "+120 coins" float, full harvest inventory, 842 coins.
+  // Gardener centre-frame on the open grass, can in hand.
   state.gardener.x = 640;
   state.gardener.y = 560;
   state.gardener.facing = 1;
