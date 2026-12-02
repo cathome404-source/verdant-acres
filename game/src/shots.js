@@ -70,18 +70,20 @@ function stageCover(state) {
   state.stats.harvested = 4;
   state.stats.coinsEarned = 96;
   // Beds at ALL 4 stages at once, across the crop types.
+  // Only ONE seed-stage bed (bed 0): a seed mound reads as bare soil
+  // at judge size, so every other bed shows a clearly visible plant.
   setCrop(state, 0, 'lettuce', 0);
   setCrop(state, 1, 'tomato', 1);
   setCrop(state, 2, 'corn', 2);
   setCrop(state, 3, 'pumpkin', 3);
   setCrop(state, 4, 'berry', 2);
   setCrop(state, 5, 'lettuce', 3);
-  setCrop(state, 6, 'tomato', 0);
+  setCrop(state, 6, 'tomato', 2);
   setCrop(state, 7, 'carrot', 1);
   setCrop(state, 8, 'corn', 3);
-  setCrop(state, 9, 'berry', 1);
+  setCrop(state, 9, 'berry', 3);
   setCrop(state, 10, 'pumpkin', 2);
-  setCrop(state, 11, 'lettuce', 1);
+  setCrop(state, 11, 'lettuce', 2);
   // One thirsty crop for contrast (drooped leaves + cracked soil).
   state.beds[7].crop.wateredToday = false;
   // Gardener centre-frame, holding the can.
@@ -110,6 +112,7 @@ function stagePlant(state) {
   setCrop(state, 5, 'berry', 1);
   setCrop(state, 6, 'lettuce', 2);
   setCrop(state, 7, 'corn', 1);
+  setCrop(state, 8, 'lettuce', 2); // was the one empty bare bed — now growing
   setCrop(state, 9, 'tomato', 1);
   setCrop(state, 10, 'lettuce', 2);
   // One weed blocking a bed.
@@ -180,6 +183,12 @@ function stageWinter(state) {
   setCrop(state, 3, 'pumpkin', 3, { snowCap: true, watered: false });
   setCrop(state, 6, 'tomato', 2, { snowCap: true, watered: false });
   setCrop(state, 7, 'lettuce', 1, { snowCap: true, watered: false });
+  // Bottom row was all bare soil — fill with Frost Carrots at mixed
+  // stages plus one more stalled snow-capped crop.
+  setCrop(state, 8, 'carrot', 2);
+  setCrop(state, 9, 'carrot', 1);
+  setCrop(state, 10, 'carrot', 3);
+  setCrop(state, 11, 'tomato', 2, { snowCap: true, watered: false });
   state.gardener.x = 560;
   state.gardener.y = 560;
   state.gardener.facing = 1;
