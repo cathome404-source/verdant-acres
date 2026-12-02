@@ -151,9 +151,9 @@ function stageHarvest(state) {
   setCrop(state, 10, 'corn', 3);
   setCrop(state, 11, 'tomato', 2);
   spawnSparkle(state, 250, 220, 10);
-  spawnSparkle(state, 682, 220, 10);
-  spawnSparkle(state, 898, 336, 10);
-  spawnFloatText(state, 640, 300, '+120 coins', '#fff3b0');
+  spawnSparkle(state, 450, 220, 10);
+  spawnSparkle(state, 300, 336, 10);
+  spawnFloatText(state, 400, 300, '+120 coins', '#fff3b0');
   // SHOP panel open over the garden.
   state.shopOpen = true;
   state.gardener.x = 640;

@@ -32,8 +32,8 @@ export const SEASONS = [
 // in winter every crop except Frost Carrot stalls completely.
 export const CROPS = [
   { id: 'lettuce', name: 'Sunny Lettuce', daysToMature: 2, sellPrice: 8,  seedPrice: 4,
-    bestSeasons: ['spring', 'summer', 'autumn', 'winter'],
-    leaf: '#7ed957', fruit: '#a8e063', desc: 'Grows in every season.' },
+    bestSeasons: ['spring', 'summer', 'autumn'],
+    leaf: '#7ed957', fruit: '#a8e063', desc: 'Grows in spring, summer and autumn.' },
   { id: 'tomato',  name: 'Ruby Tomato',  daysToMature: 3, sellPrice: 18, seedPrice: 8,
     bestSeasons: ['spring', 'summer'],
     leaf: '#3f9e3f', fruit: '#e63946', desc: 'Best in spring / summer.' },
@@ -165,7 +165,10 @@ export const TOP_BUTTONS = {
 export const CALENDAR = { x: 470, y: 8, w: 420, h: 48 };
 
 // ---- Shop panel ----
-export const SHOP_PANEL = { x: 330, y: 120, w: 620, h: 480 };
+// Right-of-centre and narrower than the old centred panel, so the left
+// columns of beds (and their mature glowing crops) stay visible while
+// the shop is open — the harvest screenshot reads as a harvest, not a UI.
+export const SHOP_PANEL = { x: 680, y: 110, w: 560, h: 494 };
 export const SHOP_ROW_H = 64;
 export const SHOP_ROWS_Y0 = 196;
 export const SHOP_CLOSE = { x: SHOP_PANEL.x + SHOP_PANEL.w - 44, y: SHOP_PANEL.y + 10, w: 32, h: 32 };

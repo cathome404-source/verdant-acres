@@ -8,6 +8,7 @@ import {
   CAN_CAPACITY, MAX_WEEDS, MAX_PESTS, WEEDS_PER_DAY_MIN, WEEDS_PER_DAY_MAX,
   PEST_SPAWN_CHANCE, LEVELS, HARVESTS_PER_LEVEL, levelIndexFor, ratingFor,
   bedCenter, pondCenter, GARDENER_WALK_SPEED, GARDENER_SPEED, POND_REFILL_RADIUS,
+  POND,
 } from './config.js';
 import { writeBest } from './state.js';
 
@@ -261,17 +262,24 @@ export function tickDayTimer(state, dt) {
 // ---------- gardener movement ----------
 
 // Keyboard movement: dir {x, y} in -1..1. Clears any click target.
+// The walk target is re-aimed AT the gardener's new position AFTER the
+// move, and keyHeld is set, so updateGardener() cannot snap the gardener
+// back toward the stale click target on the same frame (that snap-back
+// is what used to net keyboard movement to zero).
 export function moveGardenerKeys(state, dir, dt) {
   const g = state.gardener;
   if (dir.x === 0 && dir.y === 0) return;
   g.moving = true;
   g.walking = true;
-  g.tx = g.x; g.ty = g.y;
+  g.keyHeld = true;
   state.pendingAction = null;
   g.x += dir.x * GARDENER_SPEED * dt;
   g.y += dir.y * GARDENER_SPEED * dt;
   if (dir.x !== 0) g.facing = dir.x > 0 ? 1 : -1;
   clampGardener(state);
+  // Re-aim the walk target at where the gardener now stands, so the
+  // click-to-walk stepper has nothing stale to pull toward.
+  g.tx = g.x; g.ty = g.y;
 }
 
 // Click-to-walk: set a target; optionally a job to run on arrival.
@@ -304,6 +312,9 @@ export function nearPond(state) {
 export function updateGardener(state, dt) {
   const g = state.gardener;
   if (g.wateringAnim > 0) g.wateringAnim = Math.max(0, g.wateringAnim - dt);
+  // While a movement key is held, keyboard velocity owns the gardener:
+  // the click-to-walk stepper must not pull toward any target this frame.
+  if (g.keyHeld) return;
   if (!g.moving) return;
   const dx = g.tx - g.x;
   const dy = g.ty - g.y;

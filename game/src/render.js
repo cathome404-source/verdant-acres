@@ -996,8 +996,9 @@ function drawShop(ctx, state, view) {
   const shake = state.shakeShop > 0 ? Math.sin(view.time * 55) * 7 * state.shakeShop : 0;
   ctx.save();
   ctx.translate(shake, 0);
-  // Dim the garden behind the panel.
-  ctx.fillStyle = 'rgba(20,30,15,0.55)';
+  // Dim the garden behind the panel (light enough that the beds beside
+  // the narrower panel stay readable).
+  ctx.fillStyle = 'rgba(20,30,15,0.38)';
   ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
   // Panel.
   ctx.fillStyle = '#fdf6e3';
@@ -1026,7 +1027,7 @@ function drawShop(ctx, state, view) {
     }
     drawCropIcon(ctx, i, p.x + 44, y + 30, 48);
     text(ctx, crop.name, p.x + 76, y + 18, 18, '#2b3a1e');
-    text(ctx, crop.desc + '  Matures in ' + crop.daysToMature + 'd · sells ' + crop.sellPrice + 'c', p.x + 76, y + 42, 13, '#6b7a5e', 'left', 'normal');
+    text(ctx, crop.desc + '  ' + crop.daysToMature + 'd · sells ' + crop.sellPrice + 'c', p.x + 76, y + 42, 13, '#6b7a5e', 'left', 'normal');
     text(ctx, 'own x' + state.seeds[i], p.x + 76, y + 58, 12, '#8a6a3e', 'left', 'normal');
     const btns = shopRowButtons(i);
     const afford1 = state.coins >= crop.seedPrice;

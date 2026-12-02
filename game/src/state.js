@@ -85,6 +85,10 @@ export function resetGame(state, seed) {
   fresh.best = Math.max(state.best, fresh.best);
   fresh.muted = state.muted;
   for (const key of Object.keys(fresh)) state[key] = fresh[key];
+  // Particles live on state.fx, which createState() never defines — so a
+  // plain key-copy would keep the old run's particles (e.g. winter snow
+  // drifting over a fresh spring game after restart). Drop them here.
+  delete state.fx;
   state.screen = 'play';
   return state;
 }

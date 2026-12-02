@@ -135,10 +135,17 @@ export function boot() {
     if (slot >= 0) { state.selectedSeed = slot; state.tool = 'seed'; audio.click(); return; }
     if (pointInRect(x, y, CAN_SLOT)) { state.tool = 'can'; audio.click(); return; }
 
-    if (pondAt(x, y)) { world.walkToPond(state); return; }
+    if (pondAt(x, y)) {
+      if (state.pendingAction && state.gardener.moving) showBanner('Changed course — the last job was dropped', 1500);
+      world.walkToPond(state); return;
+    }
     const bed = bedAt(x, y);
-    if (bed >= 0) { world.walkToBed(state, bed); return; }
+    if (bed >= 0) {
+      if (state.pendingAction && state.gardener.moving) showBanner('Changed course — the last job was dropped', 1500);
+      world.walkToBed(state, bed); return;
+    }
     // Click anywhere else: just walk there.
+    if (state.pendingAction && state.gardener.moving) showBanner('Changed course — the last job was dropped', 1500);
     world.walkTo(state, x, y, null);
   }
 
@@ -180,16 +187,36 @@ export function boot() {
     if (state.shakeShop > 0) state.shakeShop = Math.max(0, state.shakeShop - dt);
 
     const pressed = input.takePressed();
-    if (pressed.size > 0) handlePressed(pressed);
-    for (const c of input.takeClicks()) handleClick(c.x, c.y);
+    // A throw in one click/key handler must never freeze the game: guard
+    // the input drain so the loop keeps running and the error is logged.
+    try {
+      if (pressed.size > 0) handlePressed(pressed);
+      for (const c of input.takeClicks()) handleClick(c.x, c.y);
+    } catch (err) {
+      console.error('Verdant Acres: input handler error (game continues)', err);
+    }
 
     if (state.screen !== 'play') return;
 
-    // Keyboard movement overrides click-to-walk.
+    // Keyboard movement overrides click-to-walk. keyHeld is cleared each
+    // frame first, so it is only true on frames a movement key is held.
+    state.gardener.keyHeld = false;
     const dir = input.moveDir();
     if (dir.x !== 0 || dir.y !== 0) world.moveGardenerKeys(state, dir, dt);
-    world.updateGardener(state, dt);
-    const info = world.tickDayTimer(state, dt);
+    else if (!state.gardener.moving) state.gardener.walking = false;
+    try {
+      world.updateGardener(state, dt);
+    } catch (err) {
+      console.error('Verdant Acres: gardener update error (game continues)', err);
+      state.gardener.moving = false;
+      state.pendingAction = null;
+    }
+    let info = null;
+    try {
+      info = world.tickDayTimer(state, dt);
+    } catch (err) {
+      console.error('Verdant Acres: day-timer error (game continues)', err);
+    }
     // Season banners/sounds come from the 'season' event drained below —
     // do not duplicate them here from `info`.
     if (info && info.yearComplete) {
@@ -211,7 +238,13 @@ export function boot() {
     if (dt > 0.25) dt = 0.25; // tab-switch clamp
     acc += dt;
     let steps = 0;
-    while (acc >= STEP && steps < 5) { update(STEP); acc -= STEP; steps += 1; }
+    // Guard the whole step: one bad frame must never kill the loop.
+    try {
+      while (acc >= STEP && steps < 5) { update(STEP); acc -= STEP; steps += 1; }
+    } catch (err) {
+      console.error('Verdant Acres: update error (game continues)', err);
+      acc = 0;
+    }
     if (steps === 5) acc = 0;
 
     // Draw: scale logical 1280x720 to the window, letterboxed.
@@ -226,7 +259,9 @@ export function boot() {
     ctx.fillRect(0, 0, cw, ch);
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
     const pointer = input.pointer();
-    const hoverBed = state.screen === 'play' ? bedAt(pointer.x, pointer.y) : -1;
+    // In ?shot= mode the pointer sits at screen centre over a bed, which
+    // used to float a "Click to water" hint across the staged screenshots.
+    const hoverBed = shotMode ? -1 : (state.screen === 'play' ? bedAt(pointer.x, pointer.y) : -1);
     render.draw(ctx, state, {
       screen: state.screen,
       shopOpen: state.shopOpen,
